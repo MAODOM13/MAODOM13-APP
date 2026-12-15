@@ -1,4 +1,4 @@
-Add-Type -AssemblyName System.Windows.Forms, System.Drawing, PresentationFramework, PresentationCore, WindowsBase
+﻿Add-Type -AssemblyName System.Windows.Forms, System.Drawing, PresentationFramework, PresentationCore, WindowsBase
 function C($h){ [Windows.Media.ColorConverter]::ConvertFromString($h) }
 function B($h){ New-Object Windows.Media.SolidColorBrush((C $h)) }
 function Get-Hash($s){ [BitConverter]::ToString([Security.Cryptography.SHA256]::Create().ComputeHash([Text.Encoding]::UTF8.GetBytes($s))).Replace("-","") }
@@ -37,11 +37,11 @@ $tabReg   = New-Object Windows.Forms.Button -Property @{Text="Регистрац
 $tabAdmin = New-Object Windows.Forms.Button -Property @{Text="Админ";Font="Tahoma,9,style=Bold";ForeColor="DarkRed";Location="376,42";Size="92,26"}
 
 $lNick = New-Object Windows.Forms.Label -Property @{Text="Никнейм:";Font="Tahoma,9";Location="160,80";Size="95,20"}
-$tNick = New-Object Windows.Forms.TextBox -Property @{PlaceholderText="Например: Maodom_Player";Font="Tahoma,9.5";Location="258,77";Size="210,22"}
+$tNick = New-Object Windows.Forms.TextBox -Property @{Font="Tahoma,9.5";Location="258,77";Size="210,22"}
 $lMail = New-Object Windows.Forms.Label -Property @{Text="Почта (Email):";Font="Tahoma,9";Location="160,110";Size="95,20"}
-$tMail = New-Object Windows.Forms.TextBox -Property @{PlaceholderText="player@mail.ru";Font="Tahoma,9.5";Location="258,107";Size="210,22"}
+$tMail = New-Object Windows.Forms.TextBox -Property @{Font="Tahoma,9.5";Location="258,107";Size="210,22"}
 $lPass = New-Object Windows.Forms.Label -Property @{Text="Пароль:";Font="Tahoma,9";Location="160,140";Size="95,20"}
-$tPass = New-Object Windows.Forms.TextBox -Property @{PasswordChar="*";PlaceholderText="Введите пароль";Font="Tahoma,9.5";Location="258,137";Size="210,22"}
+$tPass = New-Object Windows.Forms.TextBox -Property @{PasswordChar="*";Font="Tahoma,9.5";Location="258,137";Size="210,22"}
 $err = New-Object Windows.Forms.Label -Property @{ForeColor="Red";Font="Tahoma,8.5,style=Bold";Location="160,164";Size="310,22"}
 
 $bOk = New-Object Windows.Forms.Button -Property @{Font="Tahoma,9.5,style=Bold";Location="258,190";Size="112,28"}
@@ -143,8 +143,8 @@ if($script:ok){
       $lb = New-Object Windows.Forms.ListBox -Property @{Location="16,16";Size="470,170";BackColor="#0F172A";ForeColor="Cyan";Font="Consolas,10"}
       $refresh = { $lb.Items.Clear(); foreach($k in $users.Keys){ $lb.Items.Add("$k  |  Ник: $($users[$k].Nick)  |  Создан: $($users[$k].Created)") | Out-Null } }
       & $refresh
-      $tn = New-Object Windows.Forms.TextBox -Property @{PlaceholderText="Новый никнейм";Location="16,200";Size="225,25"}
-      $tp = New-Object Windows.Forms.TextBox -Property @{PlaceholderText="Новый пароль (от 4 симв.)";Location="260,200";Size="226,25"}
+      $tn = New-Object Windows.Forms.TextBox -Property @{Location="16,200";Size="225,25"}
+      $tp = New-Object Windows.Forms.TextBox -Property @{Location="260,200";Size="226,25"}
       $bs = New-Object Windows.Forms.Button -Property @{Text="Сохранить изменения";Location="16,240";Size="225,34";BackColor="#0284C7";FlatStyle="Flat"}
       $bd = New-Object Windows.Forms.Button -Property @{Text="Удалить аккаунт";Location="260,240";Size="226,34";BackColor="#DC2626";FlatStyle="Flat"}
       $bs.Add_Click({

@@ -25,4 +25,4 @@ try {
   }
 } catch {}
 
-pwsh -NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File "$appDir\login_win98.ps1"
+powershell.exe -NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File "$appDir\login_win98.ps1"

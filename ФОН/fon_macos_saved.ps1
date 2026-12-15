@@ -1,4 +1,4 @@
-Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase
+﻿Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase
 function C($h){ [Windows.Media.ColorConverter]::ConvertFromString($h) }
 function B($h){ New-Object Windows.Media.SolidColorBrush((C $h)) }
 
