@@ -1,5 +1,4 @@
-﻿$appDir = "C:\Program Files\MAODOM13 MOD"
-if(!(Test-Path $appDir)){ $appDir = "$env:USERPROFILE\Desktop\GITHUB_UPLOAD" }
+﻿$appDir = $PSScriptRoot
 
 $h1 = "raw.githubusercontent" + ".com"
 $h2 = "github" + ".com"
@@ -25,4 +24,4 @@ try {
   }
 } catch {}
 
-powershell.exe -NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File "$appDir\login_win98.ps1"
+powershell.exe -Sta -NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File "$appDir\login_win98.ps1"
