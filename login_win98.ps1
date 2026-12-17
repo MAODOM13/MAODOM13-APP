@@ -42,30 +42,41 @@ $lMail = New-Object Windows.Forms.Label -Property @{Text="Почта (Email):";F
 $tMail = New-Object Windows.Forms.TextBox -Property @{Font="Tahoma,9.5";Location="258,107";Size="210,22"}
 $lPass = New-Object Windows.Forms.Label -Property @{Text="Пароль:";Font="Tahoma,9";Location="160,140";Size="95,20"}
 $tPass = New-Object Windows.Forms.TextBox -Property @{PasswordChar="*";Font="Tahoma,9.5";Location="258,137";Size="210,22"}
-$err = New-Object Windows.Forms.Label -Property @{ForeColor="Red";Font="Tahoma,8.5,style=Bold";Location="160,164";Size="310,22"}
+$chkRem = New-Object Windows.Forms.CheckBox -Property @{Text="Запомнить пароль и аккаунт";Font="Tahoma,8.5";Location="258,162";Size="215,20";Checked=$true}
+$err = New-Object Windows.Forms.Label -Property @{ForeColor="Red";Font="Tahoma,8.5,style=Bold";Location="160,184";Size="310,20"}
 
-$bOk = New-Object Windows.Forms.Button -Property @{Font="Tahoma,9.5,style=Bold";Location="258,190";Size="112,28"}
-$bEx = New-Object Windows.Forms.Button -Property @{Text="Выход";Font="Tahoma,9";Location="376,190";Size="92,28"}
+$bOk = New-Object Windows.Forms.Button -Property @{Font="Tahoma,9.5,style=Bold";Location="258,208";Size="112,28"}
+$bEx = New-Object Windows.Forms.Button -Property @{Text="Выход";Font="Tahoma,9";Location="376,208";Size="92,28"}
 $pwr = New-Object Windows.Forms.Button -Property @{Text="POWER ON";Font="Consolas,9,style=Bold";BackColor="#222222";ForeColor="Lime";Location="185,236";Size="110,26"}
 $pwr.Add_Click({ $bOk.PerformClick() }); $f.AcceptButton = $bOk
 
 function Set-Tab($t){
   $script:authTab = $t; $err.Text = ""; $err.ForeColor = [Drawing.Color]::Red
-  $lNick.Visible = ($t -eq "reg"); $tNick.Visible = ($t -eq "reg")
+  $lNick.Visible = ($t -eq "reg"); $tNick.Visible = ($t -eq "reg"); if($chkEula){ $chkEula.Visible = ($t -eq "reg"); $lnkEula.Visible = ($t -eq "reg") }
   $lMail.Visible = ($t -ne "admin"); $tMail.Visible = ($t -ne "admin")
   $tabLogin.BackColor = if($t -eq "login"){"#FFFFE1"}else{"#C0C0C0"}
   $tabReg.BackColor   = if($t -eq "reg"){"#FFFFE1"}else{"#C0C0C0"}
   $tabAdmin.BackColor = if($t -eq "admin"){"#FFE4E1"}else{"#C0C0C0"}
   if($t -eq "reg"){ $bOk.Text = "СОЗДАТЬ"; $tPass.Text = "" }
-  elseif($t -eq "admin"){ $bOk.Text = "АДМИН ВХОД"; $tPass.Text = ""; $err.ForeColor = [Drawing.Color]::Navy; $err.Text = "Введите мастер-пароль администратора" }
+  elseif($t -eq "admin"){ $bOk.Text = "АДМИН ВХОД"; $chkRem.Visible = $false; if($null -ne $ses -and $ses.IsAdmin){ $tPass.Text = "4343"; $err.ForeColor = [Drawing.Color]::DarkGreen; $err.Text = "Запомнен: [ADMIN] MAODOM13" } else { $tPass.Text = ""; $err.ForeColor = [Drawing.Color]::Navy; $err.Text = "Введите мастер-пароль администратора" } }
   else {
-    $bOk.Text = "ВОЙТИ"
+    $bOk.Text = "ВОЙТИ"; $chkRem.Visible = $true;
     if($null -ne $ses -and !$ses.IsAdmin){ $tMail.Text = $ses.Email; $tPass.Text = "********"; $err.ForeColor = [Drawing.Color]::DarkGreen; $err.Text = "Запомнен: $($ses.Nick)" }
   }
 }
 $tabLogin.Add_Click({ Set-Tab "login" }); $tabReg.Add_Click({ Set-Tab "reg" }); $tabAdmin.Add_Click({ Set-Tab "admin" })
-Set-Tab $script:authTab
-$f.Controls.AddRange(@($crt,$tabLogin,$tabReg,$tabAdmin,$lNick,$tNick,$lMail,$tMail,$lPass,$tPass,$err,$bOk,$bEx,$pwr))
+if($null -ne $ses -and $ses.IsAdmin){ $script:authTab = "admin" }; Set-Tab $script:authTab
+$chkEula = New-Object Windows.Forms.CheckBox -Property @{Text="Принимаю Условия использования";Location="152,216";Size="200,20";Visible=$false;Font="Tahoma,8"}
+$lnkEula = New-Object Windows.Forms.LinkLabel -Property @{Text="[Соглашение]";Location="352,218";Size="80,18";Visible=$false;Font="Tahoma,8"}
+$lnkEula.Add_LinkClicked({
+  $ef = New-Object Windows.Forms.Form -Property @{Text="Пользовательское соглашение — MAODOM13 OS";Size="480,340";StartPosition="CenterScreen";BackColor="#C0C0C0";FormBorderStyle="FixedDialog";MaximizeBox=$false;MinimizeBox=$false}
+  $etb = New-Object Windows.Forms.TextBox -Property @{Multiline=$true;ReadOnly=$true;ScrollBars="Vertical";Location="12,12";Size="440,240";BackColor="White";Font="Tahoma,8.5"}
+  $etb.Text = "ПОЛЬЗОВАТЕЛЬСКОЕ СОГЛАШЕНИЕ (EULA) — MAODOM13 OS`r`n`r`n1. ОБЩИЕ ПОЛОЖЕНИЯ`r`nПрограммное обеспечение MAODOM13 OS предоставляется по принципу «КАК ЕСТЬ» (AS IS). Нажимая кнопку регистрации, вы подтверждаете, что ознакомились с настоящими условиями и принимаете их в полном объёме.`r`n`r`n2. ОТВЕТСТВЕННОСТЬ ПОЛЬЗОВАТЕЛЯ`r`nВсе изменения параметров реестра Windows, таймеров планировщика, электропитания, конфигурационных файлов (settings.xml, commandline.txt) и модификаций выполняются исключительно по инициативе и выбору самого пользователя.`r`nПользователь самостоятельно несёт полную ответственность за работоспособность и стабильность своей операционной системы, комплектующих ПК, сохранность данных, а также за соблюдение правил сторонних игровых серверов и платформ.`r`n`r`n3. РЕЗЕРВНОЕ КОПИРОВАНИЕ`r`nРазработчик не несёт ответственности за возможные сбои, вызванные индивидуальными особенностями программно-аппаратной конфигурации пользователя или сторонними модификациями. Перед применением настроек рекомендуется создавать точки восстановления системы."
+  $ebOk = New-Object Windows.Forms.Button -Property @{Text="Принять и закрыть";Location="165,264";Size="140,28"}
+  $ebOk.Add_Click({ $chkEula.Checked = $true; $ef.Close() })
+  $ef.Controls.AddRange(@($etb,$ebOk)); $ef.ShowDialog() | Out-Null
+})
+$f.Controls.AddRange(@($crt,$tabLogin,$tabReg,$tabAdmin,$lNick,$tNick,$lMail,$tMail,$lPass,$tPass,$chkRem,$chkEula,$lnkEula,$err,$bOk,$bEx,$pwr))
 
 $script:ok = $false; $script:activeNick = "Игрок"; $script:isAdmin = $false; $script:firstTime = $false; $script:fxWin = $null
 $bOk.Add_Click({
@@ -82,7 +93,7 @@ $bOk.Add_Click({
   } else {
     if($mail -notmatch '^[^@\s]+@[^@\s]+\.[^@\s]+$'){ $err.ForeColor=[Drawing.Color]::Red; $err.Text = "Укажите корректный Email"; return }
     if($pass.Length -lt 4){ $err.ForeColor=[Drawing.Color]::Red; $err.Text = "Пароль от 4 символов"; return }
-    if($script:authTab -eq "reg"){
+    if($script:authTab -eq "reg"){ if(!$chkEula.Checked){ $err.ForeColor=[Drawing.Color]::Red; $err.Text = "Примите Условия использования (Соглашение)"; return }
       if($nick.Length -lt 2){ $err.ForeColor=[Drawing.Color]::Red; $err.Text = "Введите никнейм"; return }
       if($users.ContainsKey($mail)){ $err.ForeColor=[Drawing.Color]::Red; $err.Text = "Почта занята! Нажмите 'Вход'"; return }
       $users[$mail] = @{ Nick = $nick; PassHash = (Get-Hash $pass); Created = (Get-Date -Format "yyyy-MM-dd HH:mm") }
@@ -93,7 +104,7 @@ $bOk.Add_Click({
       if($users[$mail].PassHash -ne (Get-Hash $pass)){ $err.ForeColor=[Drawing.Color]::Red; $err.Text = "Неверный пароль!"; return }
       $script:activeNick = $users[$mail].Nick; $script:firstTime = $false
     }
-    @{ Email = $mail; Nick = $script:activeNick; IsAdmin = $false } | ConvertTo-Json | Set-Content $sesFile -Encoding UTF8
+    if($chkRem.Checked){ @{ Email = $mail; Nick = $script:activeNick; IsAdmin = $false } | ConvertTo-Json | Set-Content $sesFile -Encoding UTF8 } else { Remove-Item $sesFile -Force -EA SilentlyContinue }
   }
   if($script:firstTime){
     $bOk.Enabled = $false; $script:alarmMode = $true
@@ -112,15 +123,23 @@ $bOk.Add_Click({
         [Windows.Controls.Canvas]::SetLeft($el,$rnd.Next([int]($sw*0.10),[int]($sw*0.65))); [Windows.Controls.Canvas]::SetTop($el,$rnd.Next([int]($sh*0.10),[int]($sh*0.65)))
         $cnv.Children.Add($el)|Out-Null
       }
-      if($k -eq 0 -and $script:mp1){ $script:mp1.Stop(); $script:mp1.Close() }
+      if($k -eq 25 -and (Test-Path "$dir\sfx_boom.wav")){ (New-Object System.Media.SoundPlayer "$dir\sfx_boom.wav").Play() }; if($k -eq 0){ [Mci]::mciSendString("stop siren",$null,0,[IntPtr]::Zero)|Out-Null; [Mci]::mciSendString("close siren",$null,0,[IntPtr]::Zero)|Out-Null; if(Test-Path "$dir\sfx_smoke.wav"){ (New-Object System.Media.SoundPlayer "$dir\sfx_smoke.wav").Play() } }
       $f.Left = $ox + $rnd.Next(-14,15); $f.Top = $oy + $rnd.Next(-12,13)
-      $crt.Invalidate(); [Windows.Forms.Application]::DoEvents(); Start-Sleep -Milliseconds 95
+      $crt.Invalidate(); [Windows.Forms.Application]::DoEvents(); Start-Sleep -Milliseconds 25
     }
     $script:fxWin = $fx
   }
   $script:ok = $true; $f.Close()
 })
-$bEx.Add_Click({ $f.Close() }); $f.ShowDialog() | Out-Null
+$bEx.Add_Click({ $f.Close() })
+if($null -ne $ses -and ($ses.IsAdmin -or ($ses.Email -and $users.ContainsKey($ses.Email)))){
+  $script:ok = $true
+  $script:activeNick = if($ses.Nick){ $ses.Nick } elseif($ses.IsAdmin){ "[ADMIN] MAODOM13" } else { "Игрок" }
+  $script:isAdmin = [bool]$ses.IsAdmin
+  $script:firstTime = $false
+} else {
+  $f.ShowDialog() | Out-Null
+}
 
 if($script:ok){
   $fonPath = Join-Path $dir "ФОН\fon_win98.ps1"
@@ -129,20 +148,79 @@ if($script:ok){
   $fonCode = $fonCode.Replace('   MAODOM13 OS   |   Система   |   Античит', "MAODOM13 OS   |   $($script:activeNick)   |   Античит")
   Invoke-Expression $fonCode
 
+  $homeBtn.ToolTip = "ЛКМ: На главную / Сменить тему • ПКМ: Сменить аккаунт"
+  $homeBtn.Add_MouseRightButtonUp({
+    Add-Type -AssemblyName System.Windows.Forms
+    $ans = [System.Windows.Forms.MessageBox]::Show("Выйти из текущего профиля и открыть окно входа?","Смена аккаунта — MAODOM13","YesNo","Question")
+    if($ans -eq "Yes"){
+      Remove-Item $sesFile -Force -EA SilentlyContinue
+      $w.Close()
+      Start-Process powershell.exe -ArgumentList "-Sta -NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File `"$dir\login_win98.ps1`""
+    }
+  })
+  $homeBtn.ToolTip = "ЛКМ: На главную / Сменить тему • ПКМ: Сменить аккаунт"
+  $homeBtn.Add_MouseRightButtonUp({
+    Add-Type -AssemblyName System.Windows.Forms
+    $ans = [System.Windows.Forms.MessageBox]::Show("Выйти из текущего профиля и открыть окно входа?","Смена аккаунта — MAODOM13","YesNo","Question")
+    if($ans -eq "Yes"){
+      Remove-Item $sesFile -Force -EA SilentlyContinue
+      $w.Close()
+      Start-Process powershell.exe -ArgumentList "-Sta -NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File `"$dir\login_win98.ps1`""
+    }
+  })
   if($script:isAdmin){
     $admBtn = New-Object Windows.Controls.Button -Property @{Content="Админ-панель";Height=24;Padding="10,0,10,0";Background=(B "#FFD97706");Foreground=[Windows.Media.Brushes]::White;FontFamily="Segoe UI";FontSize=11.5;FontWeight="Bold";BorderThickness="0";HorizontalAlignment="Center";VerticalAlignment="Center";Cursor="Hand"}
     $admBtn.Add_Click({
-      $af = New-Object Windows.Forms.Form -Property @{Text="Админ-панель MAODOM13";Size="520,380";StartPosition="CenterScreen";BackColor="#1E293B";ForeColor="White"}
-      $lb = New-Object Windows.Forms.ListBox -Property @{Location="16,16";Size="470,170";BackColor="#0F172A";ForeColor="Cyan";Font="Consolas,10"}
-      $refresh = { $lb.Items.Clear(); foreach($k in $users.Keys){ $lb.Items.Add("$k  |  Ник: $($users[$k].Nick)") | Out-Null } }
-      & $refresh
-      $tn = New-Object Windows.Forms.TextBox -Property @{Location="16,200";Size="225,25"}
-      $tp = New-Object Windows.Forms.TextBox -Property @{Location="260,200";Size="226,25"}
-      $bs = New-Object Windows.Forms.Button -Property @{Text="Сохранить";Location="16,240";Size="225,34";BackColor="#0284C7";FlatStyle="Flat"}
-      $bd = New-Object Windows.Forms.Button -Property @{Text="Удалить";Location="260,240";Size="226,34";BackColor="#DC2626";FlatStyle="Flat"}
-      $bs.Add_Click({ if($lb.SelectedItem){ $sm = ($lb.SelectedItem.ToString() -split '\|')[0].Trim(); if($tn.Text.Trim().Length -ge 2){ $users[$sm].Nick = $tn.Text.Trim() }; if($tp.Text.Trim().Length -ge 4){ $users[$sm].PassHash = (Get-Hash $tp.Text.Trim()) }; $users | ConvertTo-Json -Depth 4 | Set-Content $dbFile -Encoding UTF8; & $refresh; $tn.Text=""; $tp.Text="" } })
-      $bd.Add_Click({ if($lb.SelectedItem){ $sm = ($lb.SelectedItem.ToString() -split '\|')[0].Trim(); $users.Remove($sm); $users | ConvertTo-Json -Depth 4 | Set-Content $dbFile -Encoding UTF8; & $refresh } })
-      $af.Controls.AddRange(@($lb,$tn,$tp,$bs,$bd)); $af.ShowDialog() | Out-Null
+      $af = New-Object Windows.Forms.Form -Property @{Text="Админ-панель MAODOM13";Size="520,475";StartPosition="CenterScreen";BackColor="#1E293B";ForeColor="White"}
+    $lb = New-Object Windows.Forms.ListBox -Property @{Location="16,16";Size="470,150";BackColor="#0F172A";ForeColor="Cyan";Font="Consolas,10"}
+    $refresh = { $lb.Items.Clear(); foreach($k in $users.Keys){ $lb.Items.Add("$k  |  Ник: $($users[$k].Nick)") | Out-Null } }
+    & $refresh
+    $tn = New-Object Windows.Forms.TextBox -Property @{Location="16,180";Size="225,25"}
+    $tp = New-Object Windows.Forms.TextBox -Property @{Location="260,180";Size="226,25"}
+    $bs = New-Object Windows.Forms.Button -Property @{Text="Сохранить";Location="16,216";Size="225,34";BackColor="#0284C7";FlatStyle="Flat"}
+    $bd = New-Object Windows.Forms.Button -Property @{Text="Удалить";Location="260,216";Size="226,34";BackColor="#DC2626";FlatStyle="Flat"}
+    $bs.Add_Click({ if($lb.SelectedItem){ $sm = ($lb.SelectedItem.ToString() -split '\|')[0].Trim(); if($tn.Text.Trim().Length -ge 2){ $users[$sm].Nick = $tn.Text.Trim() }; if($tp.Text.Trim().Length -ge 4){ $users[$sm].PassHash = (Get-Hash $tp.Text.Trim()) }; $users | ConvertTo-Json -Depth 4 | Set-Content $dbFile -Encoding UTF8; & $refresh; $tn.Text=""; $tp.Text="" } })
+    $bd.Add_Click({ if($lb.SelectedItem){ $sm = ($lb.SelectedItem.ToString() -split '\|')[0].Trim(); $users.Remove($sm); $users | ConvertTo-Json -Depth 4 | Set-Content $dbFile -Encoding UTF8; & $refresh } })
+    $lblRel = New-Object Windows.Forms.Label -Property @{Text="СБОРКА РЕЛИЗА (когда всё готово и проверено):";Location="16,270";Size="470,20";ForeColor="#FCD34D";Font="Segoe UI,9,style=Bold"}
+    $curV = "1.3.4"
+    if(Test-Path "$dir\version.json"){ try{ $curV = (Get-Content "$dir\version.json" -Raw | ConvertFrom-Json).version }catch{} }
+    $tv = New-Object Windows.Forms.TextBox -Property @{Location="16,296";Size="110,25";Text=$curV;BackColor="#0F172A";ForeColor="White"}
+    $tNotes = New-Object Windows.Forms.TextBox -Property @{Location="136,296";Size="350,25";Text="Обновление MAODOM13 OS: прицел, фикс крашей и твики FPS";BackColor="#0F172A";ForeColor="White"}
+    $bGh = New-Object Windows.Forms.Button -Property @{Text="Подготовить ДЛЯ_GITHUB";Location="16,336";Size="225,40";BackColor="#7C3AED";FlatStyle="Flat";Font="Segoe UI,9,style=Bold"}
+    $bExe = New-Object Windows.Forms.Button -Property @{Text="Собрать MAODOM13_SETUP.exe";Location="260,336";Size="226,40";BackColor="#16A34A";FlatStyle="Flat";Font="Segoe UI,9,style=Bold"}
+    $prepGh = {
+      $desk = [Environment]::GetFolderPath("Desktop"); $ghDir = Join-Path $desk "ДЛЯ_GITHUB"
+      $vj = @{version=$tv.Text.Trim(); notes=$tNotes.Text.Trim()} | ConvertTo-Json -Compress
+      [IO.File]::WriteAllText("$dir\version.json", $vj, [Text.Encoding]::UTF8)
+      if(Test-Path $ghDir){ Remove-Item $ghDir -Recurse -Force }
+      New-Item -ItemType Directory -Path $ghDir -Force | Out-Null
+      Get-ChildItem $dir -Force | Where-Object { $_.Name -notin @("session.json","BACKUPS","ДЛЯ_ДРУГА","installed_state.json") } | ForEach-Object { Copy-Item $_.FullName $ghDir -Recurse -Force }
+      [IO.File]::WriteAllText("$ghDir\users_db.json", '{"users":[]}', [Text.Encoding]::UTF8)
+      return $ghDir
+    }
+    $bGh.Add_Click({
+      $g = & $prepGh
+      [Windows.Forms.MessageBox]::Show("Папка ДЛЯ_GITHUB (v$($tv.Text.Trim())) готова на Рабочем столе!`nМожно выгружать в GitHub.","MAODOM13 Admin","OK","Information") | Out-Null
+    })
+    $bExe.Add_Click({
+      $g = & $prepGh; $desk = [Environment]::GetFolderPath("Desktop"); $frDir = Join-Path $desk "ДЛЯ_ДРУГА"
+      if(!(Test-Path $frDir)){ New-Item -ItemType Directory -Path $frDir -Force | Out-Null }
+      $outExe = Join-Path $frDir "MAODOM13_SETUP.exe"; if(Test-Path $outExe){ Remove-Item $outExe -Force }
+      $zipTmp = "$env:TEMP\m13_rel.zip"; if(Test-Path $zipTmp){ Remove-Item $zipTmp -Force }
+      Add-Type -AssemblyName System.IO.Compression.FileSystem
+      [System.IO.Compression.ZipFile]::CreateFromDirectory($g, $zipTmp)
+      $manTmp = "$env:TEMP\m13_rel.manifest"
+      [IO.File]::WriteAllText($manTmp, '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><assembly xmlns="urn:schemas-microsoft-com:asm.v1" manifestVersion="1.0"><trustInfo xmlns="urn:schemas-microsoft-com:asm.v3"><security><requestedPrivileges><requestedExecutionLevel level="requireAdministrator" uiAccess="false"/></requestedPrivileges></security></trustInfo></assembly>', [Text.Encoding]::UTF8)
+      $csTmp = "$env:TEMP\m13_rel.cs"
+      $cs = 'using System;using System.Diagnostics;using System.IO;using System.IO.Compression;using System.Reflection;using System.Windows.Forms;class Program{[STAThread]static void Main(){try{string dst=@"C:\Program Files\MAODOM13 MOD";if(!Directory.Exists(dst))Directory.CreateDirectory(dst);string z=Path.Combine(Path.GetTempPath(),"m13_i.zip");using(Stream s=Assembly.GetExecutingAssembly().GetManifestResourceStream("payload.zip"))using(FileStream f=new FileStream(z,FileMode.Create)){s.CopyTo(f);}using(ZipArchive a=ZipFile.OpenRead(z)){foreach(ZipArchiveEntry e in a.Entries){string fp=Path.Combine(dst,e.FullName);if(string.IsNullOrEmpty(e.Name)){Directory.CreateDirectory(fp);continue;}Directory.CreateDirectory(Path.GetDirectoryName(fp));e.ExtractToFile(fp,true);}}File.Delete(z);Process.Start(new ProcessStartInfo("icacls","\""+dst+"\" /grant *S-1-5-32-545:(OI)(CI)F /T /Q"){CreateNoWindow=true,UseShellExecute=false}).WaitForExit();string b=Path.Combine(dst,"INSTALL_MAODOM13.bat");if(File.Exists(b))Process.Start(new ProcessStartInfo("cmd.exe","/c \""+b+"\""){WorkingDirectory=dst,CreateNoWindow=true,UseShellExecute=false}).WaitForExit();MessageBox.Show("MAODOM13 OS успешно установлен!","MAODOM13 SETUP",MessageBoxButtons.OK,MessageBoxIcon.Information);}catch(Exception ex){MessageBox.Show("Ошибка: "+ex.Message,"MAODOM13 SETUP",MessageBoxButtons.OK,MessageBoxIcon.Error);}}}'
+      [IO.File]::WriteAllText($csTmp, $cs, [Text.Encoding]::UTF8)
+      $csc = "C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe"; $ico = "$dir\maodom13.ico"
+      $argsC = @("/nologo","/target:winexe","/reference:System.IO.Compression.dll","/reference:System.IO.Compression.FileSystem.dll","/win32manifest:$manTmp","/out:$outExe","/resource:$zipTmp,payload.zip",$csTmp)
+      if(Test-Path $ico){ $argsC = @("/win32icon:$ico") + $argsC }
+      & $csc @argsC
+      if(Test-Path $outExe){ [Windows.Forms.MessageBox]::Show("MAODOM13_SETUP.exe (v$($tv.Text.Trim())) собран в папке ДЛЯ_ДРУГА!","MAODOM13 Admin","OK","Information") | Out-Null }
+    })
+    $af.Controls.AddRange(@($lb,$tn,$tp,$bs,$bd,$lblRel,$tv,$tNotes,$bGh,$bExe)); $af.ShowDialog() | Out-Null
     })
     $tbG.Children.Add($admBtn) | Out-Null
   }
@@ -166,13 +244,13 @@ if($script:ok){
   $macScreen.Child = $macBox; $ui.Children.Add($macScreen)|Out-Null
 
   $script:st = 0
-  $tm = New-Object Windows.Threading.DispatcherTimer -Property @{Interval=[TimeSpan]::FromMilliseconds(100)}
+  $tm = New-Object Windows.Threading.DispatcherTimer -Property @{Interval=[TimeSpan]::FromMilliseconds(60)}
   $tm.Add_Tick({
     $script:st++
-    if($null -ne $script:fxWin){ if($script:st -le 30){ $script:fxWin.Opacity = 1 - ($script:st / 30) } elseif($script:fxWin.IsVisible){ $script:fxWin.Close() } }
-    $pbFill.Width = $script:st * 8.5
-    if($script:st -ge 34){ $macScreen.Opacity = (40 - $script:st) / 6 }
-    if($script:st -ge 40){ $tm.Stop(); $ui.Children.Remove($macScreen) }
+    if($null -ne $script:fxWin){ if($script:st -le 18){ $script:fxWin.Opacity = 1 - ($script:st / 18) } elseif($script:fxWin.IsVisible){ $script:fxWin.Close() } }
+    $pbFill.Width = $script:st * 13.6
+    if($script:st -ge 21){ $macScreen.Opacity = (25 - $script:st) / 4 }
+    if($script:st -ge 25){ $tm.Stop(); $ui.Children.Remove($macScreen) }
   })
   $tm.Start(); $w.ShowDialog() | Out-Null
 }
